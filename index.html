@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <title>In This Town Studio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101116;--panel:#191b24;--panel2:#20232e;--line:#303341;--muted:#9ca3b4;--text:#f5f6fb;--accent:#a78bfa;--accent2:#7c5ce7;--green:#67d6a3}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -15%,#292344 0,transparent 34%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{min-height:100vh;display:grid;grid-template-columns:245px minmax(0,1fr)}
+    aside{border-right:1px solid var(--line);background:#14151c;padding:22px 16px;display:flex;flex-direction:column;gap:22px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:16px;letter-spacing:-.4px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#c4b5fd,#7652dc);display:grid;place-items:center;color:#171321;font-weight:900;font-size:17px}.muted{color:var(--muted)}.side-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#85899a;font-weight:800;margin:8px 8px}.nav{display:grid;gap:5px}.nav button{background:transparent;text-align:left;padding:10px 12px;border-radius:9px;color:#b7bac7}.nav button.active,.nav button:hover{background:#272333;color:#fff}.nav button span{display:inline-block;width:24px;color:#b8a3ff}.side-bottom{margin-top:auto;border:1px solid var(--line);background:#1b1d26;border-radius:12px;padding:13px}.side-bottom strong{display:block;margin-bottom:3px}.main{min-width:0}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#111219cc;position:sticky;top:0;z-index:4;backdrop-filter:blur(12px)}.crumb{color:var(--muted)}.crumb b{color:#fff}.top-actions{display:flex;gap:9px;align-items:center}.btn{padding:9px 14px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-weight:700}.btn:hover{filter:brightness(1.15)}.btn.primary{background:linear-gradient(135deg,#a78bfa,#7956dc);border:0;color:#171321}.btn:disabled{opacity:.5;cursor:not-allowed}.content{max-width:1500px;margin:auto;padding:28px}.heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:23px;gap:15px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#b6a2ff;font-weight:800}.heading h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.3px;margin:5px 0 3px}.heading p{margin:0;color:var(--muted)}.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:18px;align-items:start}.panel{background:linear-gradient(180deg,#1b1d27,#171922);border:1px solid var(--line);border-radius:15px;overflow:hidden}.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.panel-head h2{font-size:14px;margin:0}.panel-body{padding:17px}.preview-wrap{background:#0d0e13;padding:16px}.stage{width:100%;max-width:760px;margin:auto;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:#242b39;position:relative}.stage canvas{width:100%;height:100%;display:block}.preview-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:11px;color:#c8c1e8}.section-title{font-size:12px;font-weight:800;margin:0 0 11px}.field{display:grid;gap:6px;margin-bottom:14px}.field label{font-size:12px;color:#c5c7d2;font-weight:700}.field input,.field textarea,.field select{width:100%;background:#11131a;color:#fff;border:1px solid #343746;border-radius:9px;padding:10px 11px;outline:none}.field textarea{min-height:88px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:#a78bfa}.hint{font-size:11px;color:var(--muted)}.scene-list{display:grid;gap:8px}.scene{display:flex;gap:10px;align-items:center;padding:10px;background:#141620;border:1px solid var(--line);border-radius:10px}.scene.selected{border-color:#9b83f3;background:#252033}.scene-num{width:27px;height:27px;border-radius:8px;background:#302947;display:grid;place-items:center;color:#d8cbff;font-weight:800}.scene-info{min-width:0;flex:1}.scene-info b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scene-info small{color:var(--muted)}.scene-remove{background:transparent;color:#a6a8b5;padding:4px 7px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.divider{height:1px;background:var(--line);margin:17px 0}.status{color:var(--green);font-size:11px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#272333;border:1px solid #514374;padding:10px 15px;border-radius:10px;z-index:10;box-shadow:0 10px 35px #0008;display:none}.empty{color:var(--muted);font-size:12px;padding:8px 0}.footer-note{text-align:center;color:#737889;font-size:11px;padding:24px}
+    @media(max-width:1000px){.workspace{grid-template-columns:1fr}.app{grid-template-columns:205px minmax(0,1fr)}}
+    @media(max-width:680px){.app{display:block}aside{display:none}.topbar{padding:0 15px;height:58px}.content{padding:18px 13px}.heading{align-items:flex-start;flex-direction:column}.top-actions .btn{padding:8px 10px}.workspace{gap:13px}.preview-wrap{padding:8px}.panel-body{padding:13px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">T</div><div>IN THIS TOWN<br><span class="muted" style="font-size:10px;letter-spacing:1.8px">STUDIO</span></div></div>
+    <div><div class="side-label">Workspace</div><nav class="nav"><button class="active"><span>▣</span> Video editor</button><button id="newProjectNav"><span>＋</span> New project</button></nav></div>
+    <div><div class="side-label">Your projects</div><div class="nav"><button class="active" id="projectNav"><span>▧</span> My first town</button></div></div>
+    <div class="side-bottom"><strong>Early access</strong><div class="muted" style="font-size:11px">Your creative town starts here. More tools are on the way.</div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="crumb">Workspace / <b>Video editor</b></div><div class="top-actions"><span class="pill">LOCAL PROJECT</span><button class="btn" id="saveBtn">Save project</button><button class="btn primary" id="renderBtn">Export video ↗</button></div></header>
+    <div class="content">
+      <div class="heading"><div><div class="eyebrow">Your story starts here</div><h1>Build your next town story</h1><p>Create scenes, add characters, and turn your idea into a short video.</p></div><span class="status">● Editor ready</span></div>
+      <div class="workspace">
+        <section>
+          <div class="panel">
+            <div class="panel-head"><h2>Scene preview</h2><span class="pill" id="sceneCounter">SCENE 1 / 1</span></div>
+            <div class="preview-wrap"><div class="stage"><canvas id="stage" width="1280" height="720"></canvas></div></div>
+            <div class="preview-foot"><span>Preview updates as you edit your scene</span><div style="display:flex;gap:8px"><button class="btn" id="prevBtn">←</button><button class="btn" id="nextBtn">→</button><button class="btn primary" id="playBtn">▶ Preview</button></div></div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head"><h2>Storyboard</h2><button class="btn" id="addSceneBtn">＋ Add scene</button></div>
+            <div class="panel-body"><div class="scene-list" id="sceneList"></div></div>
+          </div>
+        </section>
+        <section>
+          <div class="panel">
+            <div class="panel-head"><h2>Project settings</h2><span class="pill">EDITING</span></div>
+            <div class="panel-body">
+              <div class="field"><label for="projectName">Project name</label><input id="projectName" value="My first town"></div>
+              <div class="field"><label for="storyPrompt">Story idea</label><textarea id="storyPrompt" placeholder="Describe what happens in your town...">A quiet afternoon in town turns into a big surprise when a mysterious visitor arrives.</textarea><div class="hint">Start with a simple idea. You can split it into scenes below.</div></div>
+              <div class="divider"></div>
+              <p class="section-title">Selected scene</p>
+              <div class="field"><label for="sceneTitle">Scene title</label><input id="sceneTitle" value="A quiet afternoon"></div>
+              <div class="field"><label for="sceneText">What happens?</label><textarea id="sceneText">The town is peaceful. A character stands in the town square as something unexpected appears.</textarea></div>
+              <div class="two">
+                <div class="field"><label for="location">Location</label><select id="location"><option value="town">Town square</option><option value="park">Park</option><option value="school">School</option><option value="beach">Beach</option><option value="night">City at night</option></select></div>
+                <div class="field"><label for="mood">Time / mood</label><select id="mood"><option value="day">Sunny day</option><option value="sunset">Sunset</option><option value="night">Night</option><option value="rain">Rainy day</option></select></div>
+              </div>
+              <div class="divider"></div>
+              <p class="section-title">Main character</p>
+              <div class="field"><label for="characterName">Character name</label><input id="characterName" value="Alex" maxlength="24"></div>
+              <div class="two">
+                <div class="field"><label for="shirtColor">Shirt color</label><select id="shirtColor"><option value="#8b72e8">Purple</option><option value="#e76f76">Red</option><option value="#4e9bd8">Blue</option><option value="#55b98b">Green</option><option value="#e6aa4e">Yellow</option></select></div>
+                <div class="field"><label for="characterAction">Action</label><select id="characterAction"><option value="standing">Standing</option><option value="waving">Waving</option><option value="walking">Walking</option></select></div>
+              </div>
+              <button class="btn primary" id="updateBtn" style="width:100%">Update scene preview</button>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:15px"><div class="panel-body"><p class="section-title">Export settings</p><div class="field"><label for="format">Video format</label><select id="format"><option value="webm">WebM video</option></select></div><div class="field"><label for="duration">Clip length</label><select id="duration"><option value="8">8 seconds</option><option value="12">12 seconds</option><option value="15">15 seconds</option></select></div><div class="hint">Exports a playable animated preview of your current scene. More advanced generation tools are in development.</div></div></div>
+        </section>
+      </div>
+      <div class="footer-note">In This Town Studio · Independent creative project · Not affiliated with Roblox</div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = $('stage'), ctx = canvas.getContext('2d');
+  let scenes = [{title:'A quiet afternoon',text:'The town is peaceful. A character stands in the town square as something unexpected appears.',location:'town',mood:'day',name:'Alex',shirt:'#8b72e8',action:'standing'}];
+  let selected = 0, animating = false, raf = 0;
+  const colors = {day:['#8bc9ec','#d8f0f5','#79bd78'],sunset:['#ed9b83','#f8c4a0','#9b9b76'],night:['#202c53','#303b67','#343d58'],rain:['#596d83','#8a9aaa','#667b78']};
+  function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+  function draw(time=0){
+    const s=scenes[selected]; const pal=colors[s.mood]||colors.day; const w=1280,h=720;
+    ctx.clearRect(0,0,w,h); ctx.fillStyle=pal[0];ctx.fillRect(0,0,w,470);
+    if(s.mood==='night'){for(let i=0;i<45;i++){ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect((i*197)%w,(i*83)%320,3,3)}}
+    ctx.fillStyle=pal[1];ctx.beginPath();ctx.arc(1030,125, s.mood==='night'?38:58,0,Math.PI*2);ctx.fill();
+    if(s.mood==='rain'){ctx.strokeStyle='rgba(220,235,255,.45)';ctx.lineWidth=3;for(let i=0;i<90;i++){let x=(i*71+time*.18)%w,y=(i*47+time*.5)%470;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-12,y+30);ctx.stroke()}}
+    ctx.fillStyle=pal[2];ctx.fillRect(0,470,w,250);
+    // distant hills and blocky buildings
+    ctx.fillStyle=s.mood==='night'?'#252e4b':'#73a6a0';ctx.beginPath();ctx.moveTo(0,480);ctx.lineTo(180,350);ctx.lineTo(370,480);ctx.lineTo(580,330);ctx.lineTo(800,480);ctx.lineTo(1030,355);ctx.lineTo(1280,480);ctx.fill();
+    const buildings=[{x:75,y:305,w:190,h:190,c:'#e5b28c'},{x:335,y:270,w:215,h:225,c:'#d98e86'},{x:925,y:290,w:230,h:205,c:'#e4c17d'}];
+    buildings.forEach((b,i)=>{rounded(b.x,b.y,b.w,b.h,7,b.c);ctx.fillStyle='#684f55';ctx.fillRect(b.x-10,b.y-14,b.w+20,22);for(let xx=b.x+25;xx<b.x+b.w-15;xx+=65){rounded(xx,b.y+42,34,43,4,'#8fc4d7')}ctx.fillStyle='#76565a';ctx.fillRect(b.x+b.w/2-22,b.y+b.h-66,44,66)});
+    // road
+    ctx.fillStyle='#555968';ctx.fillRect(0,565,w,95);ctx.fillStyle='#f4df9c';for(let x=20;x<w;x+=145)ctx.fillRect(x,610,75,8);
+    // tree
+    [285,850,1190].forEach((x,i)=>{ctx.fillStyle='#76553d';ctx.fillRect(x,420,25,105);rounded(x-45,365,115,95,28,i===1?'#3f946f':'#4d9b6e')});
+    // character with a gentle idle motion
+    const bob=Math.sin(time/380)*5; const cx=640+(s.action==='walking'?Math.sin(time/450)*70:0), cy=475+bob;
+    ctx.save();ctx.translate(cx,cy);
+    rounded(-38,-125,76,76,13,'#f0bd91');rounded(-41,-132,82,27,9,'#4d3b36');rounded(-18,-97,8,8,3,'#292b36');rounded(13,-97,8,8,3,'#292b36');
+    rounded(-48,-42,96,105,12,s.shirt);rounded(-62,-30,18,75,8,'#f0bd91');rounded(44,-30,18,75,8,'#f0bd91');
+    if(s.action==='waving'){ctx.save();ctx.translate(55,-25);ctx.rotate(Math.sin(time/180)*.15-.8);rounded(-8,-58,17,70,8,'#f0bd91');ctx.restore()}
+    rounded(-43,57,34,75,7,'#303c59');rounded(9,57,34,75,7,'#303c59');rounded(-48,125,43,16,5,'#272b37');rounded(7,125,43,16,5,'#272b37');
+    ctx.restore();
+    // caption
+    rounded(45,35,560,96,17,'rgba(14,17,28,.72)');ctx.fillStyle='#fff';ctx.font='700 29px system-ui';ctx.fillText(s.title.slice(0,35),72,76);ctx.fillStyle='#e3e6ef';ctx.font='18px system-ui';ctx.fillText((s.name||'Character')+' · '+s.location.replace(/^w/,c=>c.toUpperCase()),72,108);
+    // speech card
+    rounded(790,535,435,115,14,'rgba(15,18,28,.82)');ctx.fillStyle='#c9b9ff';ctx.font='700 16px system-ui';ctx.fillText(s.name||'Character',817,570);ctx.fillStyle='#fff';ctx.font='17px system-ui';wrapText((s.text||'A new story begins...'),817,600,385,24,2);
+  }
+  function wrapText(text,x,y,maxWidth,lineHeight,maxLines){let words=text.split(' '),line='',lines=0;for(let n=0;n<words.length;n++){let test=line+words[n]+' ';if(ctx.measureText(test).width>maxWidth&&n>0){ctx.fillText(line,x,y);line=words[n]+' ';y+=lineHeight;lines++;if(lines>=maxLines-1)break}else line=test}ctx.fillText(line,x,y)}
+  function syncInputs(){const s=scenes[selected];$('sceneTitle').value=s.title;$('sceneText').value=s.text;$('location').value=s.location;$('mood').value=s.mood;$('characterName').value=s.name;$('shirtColor').value=s.shirt;$('characterAction').value=s.action;$('sceneCounter').textContent='SCENE '+(selected+1)+' / '+scenes.length;renderList();draw()}
+  function readInputs(){const s=scenes[selected];s.title=$('sceneTitle').value.trim()||'Untitled scene';s.text=$('sceneText').value.trim();s.location=$('location').value;s.mood=$('mood').value;s.name=$('characterName').value.trim()||'Character';s.shirt=$('shirtColor').value;s.action=$('characterAction').value;$('sceneCounter').textContent='SCENE '+(selected+1)+' / '+scenes.length;renderList();draw()}
+  function renderList(){$('sceneList').innerHTML='';scenes.forEach((s,i)=>{const el=document.createElement('div');el.className='scene'+(i===selected?' selected':'');const num=document.createElement('div');num.className='scene-num';num.textContent=i+1;const info=document.createElement('div');info.className='scene-info';const b=document.createElement('b');b.textContent=s.title;const small=document.createElement('small');small.textContent=s.location+' · '+s.mood;info.append(b,small);el.append(num,info);if(scenes.length>1){const rm=document.createElement('button');rm.className='scene-remove';rm.textContent='×';rm.title='Remove scene';rm.onclick=e=>{e.stopPropagation();scenes.splice(i,1);selected=Math.min(selected,scenes.length-1);syncInputs()};el.append(rm)}el.onclick=()=>{readInputs();selected=i;syncInputs()};$('sceneList').append(el)})}
+  function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2600)}
+  $('updateBtn').onclick=()=>{readInputs();toast('Scene preview updated')};
+  $('addSceneBtn').onclick=()=>{readInputs();scenes.push({title:'New scene',text:'Something new happens in town...',location:'park',mood:'sunset',name:'Alex',shirt:'#8b72e8',action:'standing'});selected=scenes.length-1;syncInputs();toast('New scene added')};
+  $('prevBtn').onclick=()=>{readInputs();selected=(selected-1+scenes.length)%scenes.length;syncInputs()};
+  $('nextBtn').onclick=()=>{readInputs();selected=(selected+1)%scenes.length;syncInputs()};
+  $('projectName').oninput=()=>{$('projectNav').innerHTML='<span>▧</span> '+$('projectName').value.slice(0,18)};
+  $('newProjectNav').onclick=()=>{if(confirm('Start a new project? Your current project is saved only if you download it first.')){scenes=[{title:'First scene',text:'A brand new story begins...',location:'town',mood:'day',name:'Alex',shirt:'#8b72e8',action:'standing'}];selected=0;$('projectName').value='Untitled project';$('storyPrompt').value='';syncInputs()}};
+  $('saveBtn').onclick=()=>{readInputs();const data={projectName:$('projectName').value,storyPrompt:$('storyPrompt').value,scenes};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='in-this-town-project.json';a.click();URL.revokeObjectURL(a.href);toast('Project file downloaded')};
+  $('playBtn').onclick=()=>{if(animating){animating=false;cancelAnimationFrame(raf);$('playBtn').textContent='▶ Preview';draw();return}animating=true;$('playBtn').textContent='Ⅱ Pause';const loop=t=>{if(!animating)return;draw(t);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)};
+  $('renderBtn').onclick=async()=>{readInputs();if(!canvas.captureStream||!window.MediaRecorder){toast('Video export is not supported in this browser');return}const duration=Number($('duration').value);const stream=canvas.captureStream(30);let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';let recorder;try{recorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){toast('Could not start video export');return}const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='in-this-town-scene.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);stream.getTracks().forEach(t=>t.stop());$('renderBtn').disabled=false;$('renderBtn').textContent='Export video ↗';toast('Your video is ready')};$('renderBtn').disabled=true;$('renderBtn').textContent='Rendering…';recorder.start();const start=performance.now();const frame=now=>{draw(now);if(now-start<duration*1000){requestAnimationFrame(frame)}else recorder.stop()};requestAnimationFrame(frame)};
+  syncInputs();
+})();
+</script>
+</body>
+</html>
