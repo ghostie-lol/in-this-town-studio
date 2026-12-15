@@ -21,16 +21,15 @@ The first browser-based editor is now in the repository.
 - Save and download a project as a JSON file.
 - Export the current animated scene as a WebM video in supported browsers.
 
-### Still being developed
+### Agnes AI prompt-to-video
 
-- Turning a written prompt into a complete multi-scene story automatically.
-- More detailed character customization and multiple characters.
-- More locations, props, animations, and camera controls.
-- Multi-scene video rendering and editing.
-- User accounts, cloud project storage, and paid access.
-- The final video-generation pipeline.
+- A prompt-to-video panel is connected to a private Node.js backend.
+- The backend submits video jobs to Agnes and checks their status until the result is ready.
+- The frontend never receives or stores the Agnes API key.
+- The default model is `agnes-video-2.5-flash` at 720P. Model availability and account quotas are controlled by Agnes and can change.
+- AI generation works after the backend is deployed with a valid `AGNES_API_KEY` secret.
 
-The current export creates an animated preview of the selected scene. It does not yet generate a complete AI-made video from a text prompt.
+The browser's WebM export remains a separate local preview export. Agnes generates the AI video through its hosted service.
 
 ## How to use the editor
 
@@ -79,22 +78,38 @@ Choose **Save project** in the top bar. The editor downloads a JSON project file
 
 Choose an export length, then click **Export video**. The browser records the selected scene preview and downloads it as a WebM file. Video export requires a browser that supports canvas recording and the MediaRecorder API.
 
+## Configure Agnes AI
+
+1. Create an Agnes API key in your Agnes account.
+2. Set `AGNES_API_KEY` as a private environment variable in your backend host's secrets/settings page.
+3. Keep the key out of `index.html`, GitHub commits, screenshots, and public messages.
+4. Deploy this repository as a Node.js service using `npm start` and Node.js 20 or newer.
+5. Set `ALLOWED_ORIGINS` to the exact website origin(s) allowed to call the API.
+
+The repository includes `.env.example` as a list of configuration names. It is not a real secrets file and does not contain an API key. The backend reads:
+
+- `AGNES_API_KEY` — required private Agnes API key.
+- `AGNES_API_BASE` — optional API base override.
+- `AGNES_VIDEO_MODEL` — defaults to `agnes-video-2.5-flash`.
+- `ALLOWED_ORIGINS` — comma-separated allowed browser origins.
+- `PORT` — hosting port, defaults to `3000`.
+
 ## Run locally
-
-The current editor is a static browser app:
-
-1. Download or clone this repository.
-2. Open the repository folder.
-3. Open `index.html` in a modern browser.
-
-To clone it with Git:
 
 ```bash
 git clone https://github.com/ghostie-lol/in-this-town-studio.git
 cd in-this-town-studio
+npm install
 ```
 
-There is currently no build step or package installation.
+Set `AGNES_API_KEY` in your terminal session, then run `npm start`. On PowerShell, for example:
+
+```powershell
+$env:AGNES_API_KEY="your-new-key"
+npm start
+```
+
+Open `http://localhost:3000`. Do not commit a real `.env` file or paste API keys into source code.
 
 ## Project status
 
