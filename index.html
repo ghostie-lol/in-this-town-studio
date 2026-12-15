@@ -63,19 +63,34 @@
             </div>
           </div>
           <div class="panel" style="margin-top:15px">
-            <div class="panel-head"><h2>AI prompt-to-video</h2><span class="pill">AGNES AI</span></div>
+            <div class="panel-head"><h2>Create with AI</h2><span class="pill">SCRIPT + VIDEO</span></div>
             <div class="panel-body">
-              <div class="field"><label for="aiPrompt">Describe the video you want</label><textarea id="aiPrompt" maxlength="2000" placeholder="A Roblox-style cinematic shot of a lively town square at sunset, blocky characters walking past colorful shops, smooth camera movement..."></textarea><div class="hint">Be specific about the characters, setting, movement, and camera angle.</div></div>
-              <div class="two">
-                <div class="field"><label for="aiSeconds">Clip length</label><select id="aiSeconds"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="12">12 seconds</option></select></div>
-                <div class="field"><label for="aiRatio">Aspect ratio</label><select id="aiRatio"><option value="16:9">16:9 landscape</option><option value="9:16">9:16 vertical</option><option value="1:1">1:1 square</option></select></div>
+              <div class="two" style="margin-bottom:16px">
+                <button class="btn primary" id="scriptTab" type="button">✎ Script</button>
+                <button class="btn" id="generateTab" type="button">▶ Generate</button>
               </div>
-              <button class="btn primary" id="aiGenerateBtn" style="width:100%">Generate with Agnes ↗</button>
-              <p class="hint" id="aiStatus" role="status" style="margin:10px 0 0">Your Agnes API key stays on the backend. Generation may use your Agnes account quota.</p>
-              <div id="aiResult" style="display:none;margin-top:14px">
-                <video id="aiVideo" controls playsinline style="width:100%;border-radius:10px;background:#090a0d"></video>
-                <a id="aiDownload" class="btn" style="display:inline-block;margin-top:9px;text-decoration:none" target="_blank" rel="noopener">Open generated video ↗</a>
-              </div>
+              <section id="scriptPane">
+                <p class="section-title">Create your story script</p>
+                <div class="field"><label for="scriptPrompt">What should happen in your town?</label><textarea id="scriptPrompt" maxlength="3000" placeholder="A new student arrives in town and discovers a secret..."></textarea><div class="hint">DeepSeek turns your idea into a scene-by-scene script.</div></div>
+                <button class="btn primary" id="makeScriptBtn" style="width:100%">Write script ↗</button>
+                <div class="field" style="margin-top:14px"><label for="scriptOutput">Your script</label><textarea id="scriptOutput" rows="9" placeholder="Your generated script will appear here..." readonly></textarea></div>
+                <button class="btn" id="useScriptBtn" style="width:100%" disabled>Use script in project</button>
+                <p class="hint" id="scriptStatus" role="status" style="margin:10px 0 0">Your AgentRouter key stays on the backend.</p>
+              </section>
+              <section id="generatePane" hidden>
+                <p class="section-title">Turn a prompt into a video</p>
+                <div class="field"><label for="aiPrompt">Describe the video you want</label><textarea id="aiPrompt" maxlength="2000" placeholder="A Roblox-style cinematic shot of a lively town square at sunset, blocky characters walking past colorful shops, smooth camera movement..."></textarea><div class="hint">Describe the characters, setting, movement, and camera angle.</div></div>
+                <div class="two">
+                  <div class="field"><label for="aiSeconds">Clip length</label><select id="aiSeconds"><option value="4">4 seconds</option><option value="6">6 seconds</option><option value="8" selected>8 seconds</option></select></div>
+                  <div class="field"><label for="aiRatio">Aspect ratio</label><select id="aiRatio"><option value="16:9">16:9 landscape</option><option value="9:16">9:16 vertical</option></select></div>
+                </div>
+                <button class="btn primary" id="aiGenerateBtn" style="width:100%">Generate video ↗</button>
+                <p class="hint" id="aiStatus" role="status" style="margin:10px 0 0">Leonardo API access is required for video generation.</p>
+                <div id="aiResult" style="display:none;margin-top:14px">
+                  <video id="aiVideo" controls playsinline style="width:100%;border-radius:10px;background:#090a0d"></video>
+                  <a id="aiDownload" class="btn" style="display:inline-block;margin-top:9px;text-decoration:none" target="_blank" rel="noopener">Open generated video ↗</a>
+                </div>
+              </section>
             </div>
           </div>
           <div class="panel" style="margin-top:15px"><div class="panel-body"><p class="section-title">Export settings</p><div class="field"><label for="format">Video format</label><select id="format"><option value="webm">WebM video</option></select></div><div class="field"><label for="duration">Clip length</label><select id="duration"><option value="8">8 seconds</option><option value="12">12 seconds</option><option value="15">15 seconds</option></select></div><div class="hint">Exports a playable animated preview of your current scene. More advanced generation tools are in development.</div></div></div>
@@ -92,6 +107,33 @@
   const canvas = $('stage'), ctx = canvas.getContext('2d');
   const API_BASE = (window.ITTS_API_BASE || '').replace(/\/$/, '');
   let aiBusy = false;
+  let currentScript = "";
+  $('scriptTab').onclick = () => { $('scriptPane').hidden = false; $('generatePane').hidden = true; $('scriptTab').classList.add('primary'); $('generateTab').classList.remove('primary'); };
+  $('generateTab').onclick = () => { $('scriptPane').hidden = true; $('generatePane').hidden = false; $('generateTab').classList.add('primary'); $('scriptTab').classList.remove('primary'); };
+  $('makeScriptBtn').onclick = async () => {
+    const prompt = $('scriptPrompt').value.trim();
+    if (prompt.length < 8) { toast('Describe your story first'); return; }
+    const btn = $('makeScriptBtn'), status = $('scriptStatus');
+    btn.disabled = true; btn.textContent = 'Writing script…'; status.textContent = 'DeepSeek is building your story…';
+    try {
+      const response = await fetch(API_BASE + '/api/script', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt}) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not create script');
+      currentScript = data.script || '';
+      $('scriptOutput').value = currentScript;
+      $('useScriptBtn').disabled = !currentScript;
+      status.textContent = 'Your script is ready. You can use it in your project or send it to Generate.';
+      toast('Script created');
+    } catch (error) { status.textContent = error.message || 'Script generation failed'; }
+    finally { btn.disabled = false; btn.textContent = 'Write script ↗'; }
+  };
+  $('useScriptBtn').onclick = () => {
+    if (!currentScript) return;
+    $('storyPrompt').value = currentScript;
+    $('aiPrompt').value = currentScript;
+    $('generateTab').click();
+    toast('Script added to your video prompt');
+  };
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   $('aiGenerateBtn').onclick = async () => {
     if (aiBusy) return;
@@ -99,43 +141,34 @@
     if (prompt.length < 8) { toast('Write a more detailed video prompt first'); return; }
     aiBusy = true;
     const btn = $('aiGenerateBtn'), status = $('aiStatus'), resultBox = $('aiResult');
-    btn.disabled = true; btn.textContent = 'Starting generation…'; resultBox.style.display = 'none';
-    status.textContent = 'Sending your prompt securely to Agnes…';
+    btn.disabled = true; btn.textContent = 'Starting video…'; resultBox.style.display = 'none';
+    status.textContent = 'Sending your prompt to Leonardo…';
     try {
-      const started = await fetch(API_BASE + '/api/generate', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, seconds: Number($('aiSeconds').value), aspect_ratio: $('aiRatio').value })
-      });
+      const started = await fetch(API_BASE + '/api/generate', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt, seconds:Number($('aiSeconds').value), aspect_ratio:$('aiRatio').value}) });
       const job = await started.json();
-      if (!started.ok) throw new Error(job.error || 'Could not start generation');
-      const id = job.video_id;
-      status.textContent = 'Agnes is creating your video. This can take a few minutes…';
-      btn.textContent = 'Generating…';
+      if (!started.ok) throw new Error(job.error || 'Could not start video generation');
+      const id = job.generationId || job.video_id;
+      if (!id) throw new Error('Leonardo did not return a generation ID');
+      status.textContent = 'Leonardo is generating your video…'; btn.textContent = 'Generating…';
       for (let attempt = 0; attempt < 120; attempt++) {
         await sleep(5000);
         const check = await fetch(API_BASE + '/api/videos/' + encodeURIComponent(id));
         const data = await check.json();
-        if (!check.ok) throw new Error(data.error || 'Could not check generation status');
-        const state = String(data.status || data.state || '').toLowerCase();
-        if (state === 'completed' || state === 'success' || state === 'succeeded' || data.url) {
-          if (!data.url) throw new Error('Agnes marked the job complete but did not return a video URL');
-          $('aiVideo').src = data.url;
-          $('aiDownload').href = data.url;
-          resultBox.style.display = 'block';
-          status.textContent = 'Your AI video is ready.';
-          toast('Agnes video is ready');
-          return;
+        if (!check.ok) throw new Error(data.error || 'Could not check video status');
+        const generation = data.generations_by_pk || data.generation || data;
+        const output = generation.generated_images?.[0] || generation.generated_videos?.[0] || {};
+        const videoUrl = output.motionMP4URL || output.videoUrl || output.url || data.videoUrl || data.url;
+        const state = String(generation.status || data.status || '').toLowerCase();
+        if (videoUrl) {
+          $('aiVideo').src = videoUrl; $('aiDownload').href = videoUrl; resultBox.style.display = 'block';
+          status.textContent = 'Your video is ready.'; toast('Video generated'); return;
         }
-        if (state === 'failed' || state === 'error') throw new Error(data.error || 'Agnes could not generate this video');
-        status.textContent = 'Generating with Agnes… ' + (data.progress != null ? Math.round(Number(data.progress)) + '% complete' : 'Please wait');
+        if (state === 'failed' || state === 'error') throw new Error(generation.error || 'Leonardo could not generate this video');
+        status.textContent = 'Generating with Leonardo… please wait';
       }
-      throw new Error('This video is taking longer than expected. Check again later in Agnes.');
-    } catch (error) {
-      status.textContent = error.message || 'Something went wrong while generating the video.';
-      toast('Video generation failed');
-    } finally {
-      aiBusy = false; btn.disabled = false; btn.textContent = 'Generate with Agnes ↗';
-    }
+      throw new Error('This video is taking longer than expected. Check your Leonardo account.');
+    } catch (error) { status.textContent = error.message || 'Video generation failed'; toast('Video generation failed'); }
+    finally { aiBusy = false; btn.disabled = false; btn.textContent = 'Generate video ↗'; }
   };
   let scenes = [{title:'A quiet afternoon',text:'The town is peaceful. A character stands in the town square as something unexpected appears.',location:'town',mood:'day',name:'Alex',shirt:'#8b72e8',action:'standing'}];
   let selected = 0, animating = false, raf = 0;
