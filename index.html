@@ -62,6 +62,22 @@
               <button class="btn primary" id="updateBtn" style="width:100%">Update scene preview</button>
             </div>
           </div>
+          <div class="panel" style="margin-top:15px">
+            <div class="panel-head"><h2>AI prompt-to-video</h2><span class="pill">AGNES AI</span></div>
+            <div class="panel-body">
+              <div class="field"><label for="aiPrompt">Describe the video you want</label><textarea id="aiPrompt" maxlength="2000" placeholder="A Roblox-style cinematic shot of a lively town square at sunset, blocky characters walking past colorful shops, smooth camera movement..."></textarea><div class="hint">Be specific about the characters, setting, movement, and camera angle.</div></div>
+              <div class="two">
+                <div class="field"><label for="aiSeconds">Clip length</label><select id="aiSeconds"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="12">12 seconds</option></select></div>
+                <div class="field"><label for="aiRatio">Aspect ratio</label><select id="aiRatio"><option value="16:9">16:9 landscape</option><option value="9:16">9:16 vertical</option><option value="1:1">1:1 square</option></select></div>
+              </div>
+              <button class="btn primary" id="aiGenerateBtn" style="width:100%">Generate with Agnes ↗</button>
+              <p class="hint" id="aiStatus" role="status" style="margin:10px 0 0">Your Agnes API key stays on the backend. Generation may use your Agnes account quota.</p>
+              <div id="aiResult" style="display:none;margin-top:14px">
+                <video id="aiVideo" controls playsinline style="width:100%;border-radius:10px;background:#090a0d"></video>
+                <a id="aiDownload" class="btn" style="display:inline-block;margin-top:9px;text-decoration:none" target="_blank" rel="noopener">Open generated video ↗</a>
+              </div>
+            </div>
+          </div>
           <div class="panel" style="margin-top:15px"><div class="panel-body"><p class="section-title">Export settings</p><div class="field"><label for="format">Video format</label><select id="format"><option value="webm">WebM video</option></select></div><div class="field"><label for="duration">Clip length</label><select id="duration"><option value="8">8 seconds</option><option value="12">12 seconds</option><option value="15">15 seconds</option></select></div><div class="hint">Exports a playable animated preview of your current scene. More advanced generation tools are in development.</div></div></div>
         </section>
       </div>
@@ -74,6 +90,53 @@
 (() => {
   const $ = id => document.getElementById(id);
   const canvas = $('stage'), ctx = canvas.getContext('2d');
+  const API_BASE = (window.ITTS_API_BASE || '').replace(/\/$/, '');
+  let aiBusy = false;
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  $('aiGenerateBtn').onclick = async () => {
+    if (aiBusy) return;
+    const prompt = $('aiPrompt').value.trim();
+    if (prompt.length < 8) { toast('Write a more detailed video prompt first'); return; }
+    aiBusy = true;
+    const btn = $('aiGenerateBtn'), status = $('aiStatus'), resultBox = $('aiResult');
+    btn.disabled = true; btn.textContent = 'Starting generation…'; resultBox.style.display = 'none';
+    status.textContent = 'Sending your prompt securely to Agnes…';
+    try {
+      const started = await fetch(API_BASE + '/api/generate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, seconds: Number($('aiSeconds').value), aspect_ratio: $('aiRatio').value })
+      });
+      const job = await started.json();
+      if (!started.ok) throw new Error(job.error || 'Could not start generation');
+      const id = job.video_id;
+      status.textContent = 'Agnes is creating your video. This can take a few minutes…';
+      btn.textContent = 'Generating…';
+      for (let attempt = 0; attempt < 120; attempt++) {
+        await sleep(5000);
+        const check = await fetch(API_BASE + '/api/videos/' + encodeURIComponent(id));
+        const data = await check.json();
+        if (!check.ok) throw new Error(data.error || 'Could not check generation status');
+        const state = String(data.status || data.state || '').toLowerCase();
+        if (state === 'completed' || state === 'success' || state === 'succeeded' || data.url) {
+          if (!data.url) throw new Error('Agnes marked the job complete but did not return a video URL');
+          $('aiVideo').src = data.url;
+          $('aiDownload').href = data.url;
+          resultBox.style.display = 'block';
+          status.textContent = 'Your AI video is ready.';
+          toast('Agnes video is ready');
+          return;
+        }
+        if (state === 'failed' || state === 'error') throw new Error(data.error || 'Agnes could not generate this video');
+        status.textContent = 'Generating with Agnes… ' + (data.progress != null ? Math.round(Number(data.progress)) + '% complete' : 'Please wait');
+      }
+      throw new Error('This video is taking longer than expected. Check again later in Agnes.');
+    } catch (error) {
+      status.textContent = error.message || 'Something went wrong while generating the video.';
+      toast('Video generation failed');
+    } finally {
+      aiBusy = false; btn.disabled = false; btn.textContent = 'Generate with Agnes ↗';
+    }
+  };
   let scenes = [{title:'A quiet afternoon',text:'The town is peaceful. A character stands in the town square as something unexpected appears.',location:'town',mood:'day',name:'Alex',shirt:'#8b72e8',action:'standing'}];
   let selected = 0, animating = false, raf = 0;
   const colors = {day:['#8bc9ec','#d8f0f5','#79bd78'],sunset:['#ed9b83','#f8c4a0','#9b9b76'],night:['#202c53','#303b67','#343d58'],rain:['#596d83','#8a9aaa','#667b78']};
