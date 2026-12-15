@@ -21,15 +21,16 @@ The first browser-based editor is now in the repository.
 - Save and download a project as a JSON file.
 - Export the current animated scene as a WebM video in supported browsers.
 
-### Agnes AI prompt-to-video
+### AI creation modes
 
-- A prompt-to-video panel is connected to a private Node.js backend.
-- The backend submits video jobs to Agnes and checks their status until the result is ready.
-- The frontend never receives or stores the Agnes API key.
-- The default model is `agnes-video-2.5-flash` at 720P. Model availability and account quotas are controlled by Agnes and can change.
-- AI generation works after the backend is deployed with a valid `AGNES_API_KEY` secret.
+The AI panel has two options:
 
-The browser's WebM export remains a separate local preview export. Agnes generates the AI video through its hosted service.
+- **Script:** sends a story idea to DeepSeek through AgentRouter and returns a scene-by-scene script.
+- **Generate:** sends a video prompt to Leonardo's video API and checks for the finished clip.
+- The AgentRouter and Leonardo API keys stay on the backend and must be configured as private runtime variables.
+- Leonardo API access and API credits are separate from free credits on the Leonardo website. Check API pricing before enabling video generation.
+
+The browser's WebM export remains a separate local preview export.
 
 ## How to use the editor
 
@@ -78,21 +79,21 @@ Choose **Save project** in the top bar. The editor downloads a JSON project file
 
 Choose an export length, then click **Export video**. The browser records the selected scene preview and downloads it as a WebM file. Video export requires a browser that supports canvas recording and the MediaRecorder API.
 
-## Configure Agnes AI
+## Configure AI providers
 
-1. Create an Agnes API key in your Agnes account.
-2. Set `AGNES_API_KEY` as a private environment variable in your backend host's secrets/settings page.
-3. Keep the key out of `index.html`, GitHub commits, screenshots, and public messages.
-4. Deploy this repository as a Node.js service using `npm start` and Node.js 20 or newer.
-5. Set `ALLOWED_ORIGINS` to the exact website origin(s) allowed to call the API.
+Add these as private runtime variables in your backend host:
 
-The repository includes `.env.example` as a list of configuration names. It is not a real secrets file and does not contain an API key. The backend reads:
-
-- `AGNES_API_KEY` — required private Agnes API key.
-- `AGNES_API_BASE` — optional API base override.
-- `AGNES_VIDEO_MODEL` — defaults to `agnes-video-2.5-flash`.
+- `AGENTROUTER_API_KEY` — required AgentRouter key for DeepSeek script writing.
+- `AGENTROUTER_API_BASE` — defaults to `https://co.agentrouter.org/v1`.
+- `AGENTROUTER_MODEL` — defaults to `deepseek-chat`; set this to the exact DeepSeek model ID shown in your AgentRouter console if it differs.
+- `LEONARDO_API_KEY` — required Leonardo Production API key for video generation.
+- `LEONARDO_VIDEO_MODEL` — defaults to `veo-3.1-fast-generate-001`.
 - `ALLOWED_ORIGINS` — comma-separated allowed browser origins.
 - `PORT` — hosting port, defaults to `3000`.
+
+Never put real keys in `index.html`, GitHub commits, screenshots, or public messages. Leonardo API access is separate from free website credits and may require API credit purchases.
+
+The repository includes `.env.example` with variable names only. It does not contain secrets.
 
 ## Run locally
 
@@ -115,7 +116,7 @@ Open `http://localhost:3000`. Do not commit a real `.env` file or paste API keys
 
 **Early prototype — active development**
 
-This version includes the browser editor, local WebM preview export, and an Agnes-backed prompt-to-video API. Accounts, cloud project storage, billing, and multi-scene AI story generation are not implemented yet.
+This version includes the browser editor, local WebM preview export, and AgentRouter-powered script writing and Leonardo video API routes. Accounts, cloud project storage, billing, and multi-scene AI story generation are not implemented yet.
 
 ## Important notes
 
