@@ -1,0 +1,14 @@
+{
+  "name": "in-this-town-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "In This Town Studio with a private Agnes AI video-generation backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
