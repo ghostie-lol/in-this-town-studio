@@ -34,9 +34,16 @@ The current export creates an animated preview of the selected scene. It does no
 
 ## How to use the editor
 
-### 1. Open the studio
+### 1. Run the studio and backend
 
-Open `index.html` in a modern desktop browser. No package installation is required for the current browser-only prototype.
+Use Node.js 20 or newer:
+
+```bash
+npm install
+npm start
+```
+
+Then open `http://localhost:3000`. The Node server serves the website and the private API routes together.
 
 ### 2. Name your project
 
@@ -93,7 +100,7 @@ There is currently no build step or package installation.
 
 **Early prototype — active development**
 
-This version establishes the editor interface and a basic scene-to-video workflow. It is a starting point, not the finished automated video generator. Features described as still being developed are not available yet.
+This version includes the browser editor, local WebM preview export, and an Agnes-backed prompt-to-video API. Accounts, cloud project storage, billing, and multi-scene AI story generation are not implemented yet.
 
 ## Important notes
 
