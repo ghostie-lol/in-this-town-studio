@@ -63,6 +63,13 @@
             </div>
           </div>
           <div class="panel" style="margin-top:15px">
+            <div class="panel-head"><h2>Media library</h2><span class="pill" id="mediaCount">0 FILES</span></div>
+            <div class="panel-body">
+              <div class="field"><label for="mediaUpload">Import your own media</label><input id="mediaUpload" type="file" accept="image/*,video/*,audio/*" multiple><div class="hint">Images, video and audio stay in this browser session. Nothing is uploaded to the server.</div></div>
+              <div id="mediaList" class="scene-list"><div class="empty">No media imported yet.</div></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:15px">
             <div class="panel-head"><h2>Create with AI</h2><span class="pill">SCRIPT + VIDEO</span></div>
             <div class="panel-body">
               <div class="two" style="margin-bottom:16px">
@@ -172,11 +179,71 @@
   };
   let scenes = [{title:'A quiet afternoon',text:'The town is peaceful. A character stands in the town square as something unexpected appears.',location:'town',mood:'day',name:'Alex',shirt:'#8b72e8',action:'standing'}];
   let selected = 0, animating = false, raf = 0;
+  let mediaAssets = [];
+  const imageCache = new Map();
+  $('mediaUpload').onchange = event => {
+    for (const file of Array.from(event.target.files || [])) {
+      const url = URL.createObjectURL(file);
+      const asset = {id:crypto.randomUUID(),name:file.name,type:file.type,url,file};
+      mediaAssets.push(asset);
+      if (file.type.startsWith('image/')) {
+        const img = new Image();
+        img.onload = () => { imageCache.set(asset.id,img); draw(); };
+        img.src = url;
+      }
+    }
+    renderMedia();
+    event.target.value = '';
+  };
+  function renderMedia() {
+    $('mediaCount').textContent = mediaAssets.length + (mediaAssets.length === 1 ? ' FILE' : ' FILES');
+    const list = $('mediaList'); list.innerHTML = '';
+    if (!mediaAssets.length) { list.innerHTML = '<div class="empty">No media imported yet.</div>'; return; }
+    mediaAssets.forEach(asset => {
+      const row = document.createElement('div'); row.className = 'scene';
+      const icon = document.createElement('div'); icon.className = 'scene-num'; icon.textContent = asset.type.startsWith('image/') ? 'IMG' : asset.type.startsWith('video/') ? 'VID' : 'AUD';
+      const info = document.createElement('div'); info.className = 'scene-info';
+      const name = document.createElement('b'); name.textContent = asset.name;
+      const type = document.createElement('small'); type.textContent = asset.type || 'Media file';
+      info.append(name,type); row.append(icon,info);
+      if (asset.type.startsWith('image/')) {
+        const use = document.createElement('button'); use.className = 'btn'; use.textContent = 'Use';
+        use.onclick = () => { readInputs(); scenes[selected].backgroundAssetId = asset.id; draw(); toast('Image set as scene backdrop'); };
+        row.append(use);
+      } else {
+        const preview = document.createElement('button'); preview.className = 'btn'; preview.textContent = 'Preview';
+        preview.onclick = () => {
+          const win = window.open('', '_blank', 'noopener');
+          if (!win) { toast('Allow popups to preview this file'); return; }
+          const tag = asset.type.startsWith('video/') ? 'video' : 'audio';
+          win.document.body.style.cssText = 'margin:0;background:#101116;display:grid;place-items:center;min-height:100vh';
+          const player = win.document.createElement(tag); player.src = asset.url; player.controls = true; player.style.maxWidth = '95vw'; player.style.maxHeight = '90vh'; win.document.body.append(player);
+        };
+        row.append(preview);
+      }
+      const remove = document.createElement('button'); remove.className = 'scene-remove'; remove.textContent = '×'; remove.title = 'Remove media';
+      remove.onclick = () => {
+        mediaAssets = mediaAssets.filter(item => item.id !== asset.id);
+        imageCache.delete(asset.id);
+        scenes.forEach(scene => { if (scene.backgroundAssetId === asset.id) delete scene.backgroundAssetId; });
+        URL.revokeObjectURL(asset.url); renderMedia(); draw();
+      };
+      row.append(remove); list.append(row);
+    });
+  }
+
   const colors = {day:['#8bc9ec','#d8f0f5','#79bd78'],sunset:['#ed9b83','#f8c4a0','#9b9b76'],night:['#202c53','#303b67','#343d58'],rain:['#596d83','#8a9aaa','#667b78']};
   function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
   function draw(time=0){
     const s=scenes[selected]; const pal=colors[s.mood]||colors.day; const w=1280,h=720;
     ctx.clearRect(0,0,w,h); ctx.fillStyle=pal[0];ctx.fillRect(0,0,w,470);
+    const backdrop = s.backgroundAssetId && imageCache.get(s.backgroundAssetId);
+    if (backdrop) {
+      const scale = Math.max(w / backdrop.width, h / backdrop.height);
+      const bw = backdrop.width * scale, bh = backdrop.height * scale;
+      ctx.drawImage(backdrop,(w-bw)/2,(h-bh)/2,bw,bh);
+      ctx.fillStyle = 'rgba(12,15,24,.22)'; ctx.fillRect(0,0,w,h);
+    }
     if(s.mood==='night'){for(let i=0;i<45;i++){ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect((i*197)%w,(i*83)%320,3,3)}}
     ctx.fillStyle=pal[1];ctx.beginPath();ctx.arc(1030,125, s.mood==='night'?38:58,0,Math.PI*2);ctx.fill();
     if(s.mood==='rain'){ctx.strokeStyle='rgba(220,235,255,.45)';ctx.lineWidth=3;for(let i=0;i<90;i++){let x=(i*71+time*.18)%w,y=(i*47+time*.5)%470;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-12,y+30);ctx.stroke()}}
@@ -213,7 +280,7 @@
   $('nextBtn').onclick=()=>{readInputs();selected=(selected+1)%scenes.length;syncInputs()};
   $('projectName').oninput=()=>{$('projectNav').innerHTML='<span>▧</span> '+$('projectName').value.slice(0,18)};
   $('newProjectNav').onclick=()=>{if(confirm('Start a new project? Your current project is saved only if you download it first.')){scenes=[{title:'First scene',text:'A brand new story begins...',location:'town',mood:'day',name:'Alex',shirt:'#8b72e8',action:'standing'}];selected=0;$('projectName').value='Untitled project';$('storyPrompt').value='';syncInputs()}};
-  $('saveBtn').onclick=()=>{readInputs();const data={projectName:$('projectName').value,storyPrompt:$('storyPrompt').value,scenes};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='in-this-town-project.json';a.click();URL.revokeObjectURL(a.href);toast('Project file downloaded')};
+  $('saveBtn').onclick=()=>{readInputs();const data={projectName:$('projectName').value,storyPrompt:$('storyPrompt').value,scenes:scenes.map(({backgroundAssetId,...scene})=>scene)};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='in-this-town-project.json';a.click();URL.revokeObjectURL(a.href);toast('Project file downloaded')};
   $('playBtn').onclick=()=>{if(animating){animating=false;cancelAnimationFrame(raf);$('playBtn').textContent='▶ Preview';draw();return}animating=true;$('playBtn').textContent='Ⅱ Pause';const loop=t=>{if(!animating)return;draw(t);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)};
   $('renderBtn').onclick=async()=>{readInputs();if(!canvas.captureStream||!window.MediaRecorder){toast('Video export is not supported in this browser');return}const duration=Number($('duration').value);const stream=canvas.captureStream(30);let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';let recorder;try{recorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){toast('Could not start video export');return}const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='in-this-town-scene.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);stream.getTracks().forEach(t=>t.stop());$('renderBtn').disabled=false;$('renderBtn').textContent='Export video ↗';toast('Your video is ready')};$('renderBtn').disabled=true;$('renderBtn').textContent='Rendering…';recorder.start();const start=performance.now();const frame=now=>{draw(now);if(now-start<duration*1000){requestAnimationFrame(frame)}else recorder.stop()};requestAnimationFrame(frame)};
   syncInputs();
