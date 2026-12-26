@@ -63,6 +63,18 @@
             </div>
           </div>
           <div class="panel" style="margin-top:15px">
+            <div class="panel-head"><h2>Episode builder</h2><span class="pill">IN THIS TOWN</span></div>
+            <div class="panel-body">
+              <p class="hint" style="margin:0 0 14px">Build an original short episode around one strange town rule. The builder creates a six-scene storyboard you can edit.</p>
+              <div class="field"><label for="townRule">The town rule</label><input id="townRule" maxlength="120" placeholder="Every time someone says they are fine, it starts raining on them"></div>
+              <div class="field"><label for="ruleEffect">What visibly happens?</label><input id="ruleEffect" maxlength="160" placeholder="A small rain cloud follows that person"></div>
+              <div class="field"><label for="townException">The unexpected exception</label><input id="townException" maxlength="160" placeholder="One neighbour tells the truth instead"></div>
+              <div class="field"><label for="townEnding">Kind ending</label><input id="townEnding" maxlength="160" placeholder="The neighbours share an umbrella"></div>
+              <button class="btn primary" id="buildEpisodeBtn" style="width:100%">Build 6-scene episode</button>
+              <p class="hint" id="episodeStatus" role="status" style="margin:10px 0 0">Creates editable scenes in your storyboard. Existing scenes will be replaced.</p>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:15px">
             <div class="panel-head"><h2>Media library</h2><span class="pill" id="mediaCount">0 FILES</span></div>
             <div class="panel-body">
               <div class="field"><label for="mediaUpload">Import your own media</label><input id="mediaUpload" type="file" accept="image/*,video/*,audio/*" multiple><div class="hint">Images, video and audio stay in this browser session. Nothing is uploaded to the server.</div></div>
@@ -179,6 +191,30 @@
   };
   let scenes = [{title:'A quiet afternoon',text:'The town is peaceful. A character stands in the town square as something unexpected appears.',location:'town',mood:'day',name:'Alex',shirt:'#8b72e8',action:'standing'}];
   let selected = 0, animating = false, raf = 0;
+  $('buildEpisodeBtn').onclick = () => {
+    const rule = $('townRule').value.trim();
+    const effect = $('ruleEffect').value.trim();
+    const exception = $('townException').value.trim();
+    const ending = $('townEnding').value.trim();
+    if (!rule || !effect || !exception || !ending) {
+      $('episodeStatus').textContent = 'Fill in all four story fields first.';
+      return;
+    }
+    const cast = ['Maya','Jordan','Riley'];
+    scenes = [
+      {title:'The town rule',text:'Narrator: In this town, '+rule+'.',location:'town',mood:'day',name:'Narrator',shirt:'#8b72e8',action:'standing'},
+      {title:'First reaction',text:cast[0]+' tests the rule. '+effect+'.',location:'town',mood:'day',name:cast[0],shirt:'#e76f76',action:'waving'},
+      {title:'It happens again',text:cast[1]+' tries the same thing. The strange effect happens again, and the neighbours notice.',location:'park',mood:'sunset',name:cast[1],shirt:'#4e9bd8',action:'walking'},
+      {title:'The narrator gets caught',text:'The narrator thinks they can avoid the rule. It gets out of hand in a surprising but harmless way.',location:'town',mood:'rain',name:'Narrator',shirt:'#8b72e8',action:'waving'},
+      {title:'The exception',text:cast[2]+' does something different. '+exception+'.',location:'school',mood:'sunset',name:cast[2],shirt:'#55b98b',action:'standing'},
+      {title:'A kind ending',text:ending+'. The town settles, and everyone leaves a little happier.',location:'park',mood:'day',name:cast[2],shirt:'#55b98b',action:'waving'}
+    ];
+    selected = 0; syncInputs();
+    $('storyPrompt').value = 'Town rule: '+rule+'\nVisible effect: '+effect+'\nException: '+exception+'\nEnding: '+ending;
+    $('episodeStatus').textContent = 'Six scenes created. Edit the dialogue, locations and characters in the storyboard.';
+    toast('Episode storyboard created');
+  };
+
   let mediaAssets = [];
   const imageCache = new Map();
   $('mediaUpload').onchange = event => {
