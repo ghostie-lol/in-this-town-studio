@@ -4,9 +4,9 @@ const path = require("node:path");
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
-const AGENTROUTER_KEY = process.env.AGENTROUTER_API_KEY;
-const AGENTROUTER_BASE = (process.env.AGENTROUTER_API_BASE || "https://co.agentrouter.org/v1").replace(/\/$/, "");
-const DEEPSEEK_MODEL = process.env.AGENTROUTER_MODEL || "deepseek-chat";
+const NEXORIN_KEY = process.env.NEXORIN_API_KEY;
+const NEXORIN_BASE = (process.env.NEXORIN_API_BASE || "https://ai.nexorin.xyz/v1").replace(/\/$/, "");
+const NEXORIN_MODEL = process.env.NEXORIN_SCRIPT_MODEL || process.env.NEXORIN_MODEL || "claude-sonnet-5-5";
 const LEONARDO_KEY = process.env.LEONARDO_API_KEY;
 const LEONARDO_MODEL = process.env.LEONARDO_VIDEO_MODEL || "veo-3.1-fast-generate-001";
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "http://localhost:3000,http://127.0.0.1:3000,https://ghostie-lol.github.io").split(",").map(v => v.trim()).filter(Boolean);
@@ -55,19 +55,19 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
 
   if (url.pathname === "/api/health" && req.method === "GET")
-    return send(res,200,{ok:true,scriptConfigured:Boolean(AGENTROUTER_KEY),videoConfigured:Boolean(LEONARDO_KEY),scriptModel:DEEPSEEK_MODEL,videoModel:LEONARDO_MODEL});
+    return send(res,200,{ok:true,scriptConfigured:Boolean(NEXORIN_KEY),videoConfigured:Boolean(LEONARDO_KEY),scriptModel:NEXORIN_MODEL,videoModel:LEONARDO_MODEL});
 
   if (url.pathname === "/api/script" && req.method === "POST") {
-    if (!AGENTROUTER_KEY) return send(res,503,{error:"Script writing is not configured. Add AGENTROUTER_API_KEY in the backend runtime variables."});
+    if (!NEXORIN_KEY) return send(res,503,{error:"Script writing is not configured. Add NEXORIN_API_KEY in the backend runtime variables."});
     if (!rateLimit(req)) return send(res,429,{error:"Too many requests. Please wait a minute and try again."});
     try {
       const body = await readJson(req), prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
       if (prompt.length < 8 || prompt.length > 3000) return send(res,400,{error:"Story idea must be between 8 and 3,000 characters."});
-      const result = await providerFetch(`${AGENTROUTER_BASE}/chat/completions`,AGENTROUTER_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:DEEPSEEK_MODEL,messages:[{role:"system",content:"You are a creative screenwriter for short, family-friendly Roblox-inspired town videos. Write an original production-ready script with a title, cast, and numbered scenes. For each scene include location, visual action, dialogue, and camera direction. Keep it age-appropriate and concise."},{role:"user",content:prompt}],temperature:0.8})});
+      const result = await providerFetch(`${NEXORIN_BASE}/chat/completions`,NEXORIN_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:NEXORIN_MODEL,messages:[{role:"system",content:"You are a creative screenwriter for short, family-friendly Roblox-inspired town videos. Write an original production-ready script with a title, cast, and numbered scenes. For each scene include location, visual action, dialogue, and camera direction. Keep it age-appropriate and concise."},{role:"user",content:prompt}],temperature:0.8})});
       const script = result.choices?.[0]?.message?.content?.trim();
       if (!script) return send(res,502,{error:"DeepSeek returned an empty script."});
-      return send(res,200,{script,model:DEEPSEEK_MODEL});
-    } catch(error) { console.error("[AgentRouter script]",error.message); return send(res,error.status && error.status < 500 ? error.status : 502,{error:error.message || "Could not create script."}); }
+      return send(res,200,{script,model:NEXORIN_MODEL,provider:"Nexorin"});
+    } catch(error) { console.error("[Nexorin script]",error.message); return send(res,error.status && error.status < 500 ? error.status : 502,{error:error.message || "Could not create script."}); }
   }
 
   if (url.pathname === "/api/generate" && req.method === "POST") {
