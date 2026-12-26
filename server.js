@@ -65,7 +65,7 @@ const server = http.createServer(async (req, res) => {
       if (prompt.length < 8 || prompt.length > 3000) return send(res,400,{error:"Story idea must be between 8 and 3,000 characters."});
       const result = await providerFetch(`${NEXORIN_BASE}/chat/completions`,NEXORIN_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:NEXORIN_MODEL,messages:[{role:"system",content:"You are a creative screenwriter for short, family-friendly Roblox-inspired town videos. Write an original production-ready script with a title, cast, and numbered scenes. For each scene include location, visual action, dialogue, and camera direction. Keep it age-appropriate and concise."},{role:"user",content:prompt}],temperature:0.8})});
       const script = result.choices?.[0]?.message?.content?.trim();
-      if (!script) return send(res,502,{error:"DeepSeek returned an empty script."});
+      if (!script) return send(res,502,{error:"Nexorin returned an empty script."});
       return send(res,200,{script,model:NEXORIN_MODEL,provider:"Nexorin"});
     } catch(error) { console.error("[Nexorin script]",error.message); return send(res,error.status && error.status < 500 ? error.status : 502,{error:error.message || "Could not create script."}); }
   }
