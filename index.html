@@ -71,11 +71,11 @@
               </div>
               <section id="scriptPane">
                 <p class="section-title">Create your story script</p>
-                <div class="field"><label for="scriptPrompt">What should happen in your town?</label><textarea id="scriptPrompt" maxlength="3000" placeholder="A new student arrives in town and discovers a secret..."></textarea><div class="hint">DeepSeek turns your idea into a scene-by-scene script.</div></div>
+                <div class="field"><label for="scriptPrompt">What should happen in your town?</label><textarea id="scriptPrompt" maxlength="3000" placeholder="A new student arrives in town and discovers a secret..."></textarea><div class="hint">Nexorin Claude turns your idea into a scene-by-scene script.</div></div>
                 <button class="btn primary" id="makeScriptBtn" style="width:100%">Write script ↗</button>
                 <div class="field" style="margin-top:14px"><label for="scriptOutput">Your script</label><textarea id="scriptOutput" rows="9" placeholder="Your generated script will appear here..." readonly></textarea></div>
                 <button class="btn" id="useScriptBtn" style="width:100%" disabled>Use script in project</button>
-                <p class="hint" id="scriptStatus" role="status" style="margin:10px 0 0">Your AgentRouter key stays on the backend.</p>
+                <p class="hint" id="scriptStatus" role="status" style="margin:10px 0 0">Your Nexorin key stays private on the backend.</p>
               </section>
               <section id="generatePane" hidden>
                 <p class="section-title">Turn a prompt into a video</p>
@@ -114,7 +114,7 @@
     const prompt = $('scriptPrompt').value.trim();
     if (prompt.length < 8) { toast('Describe your story first'); return; }
     const btn = $('makeScriptBtn'), status = $('scriptStatus');
-    btn.disabled = true; btn.textContent = 'Writing script…'; status.textContent = 'DeepSeek is building your story…';
+    btn.disabled = true; btn.textContent = 'Writing script…'; status.textContent = 'Nexorin Claude is building your story…';
     try {
       const response = await fetch(API_BASE + '/api/script', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({prompt}) });
       const data = await response.json();
